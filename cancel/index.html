@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Cancel an order | Dan Delicious Bakery</title>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Young+Serif&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="hero"><div><h1 style="font-size:clamp(1.8rem,6vw,3rem)">Cancel an order</h1><p>Enter your order code and the email or phone number you ordered with.</p></div></header>
+<main class="done" id="out">
+  <form id="form" novalidate>
+    <label class="f">Order code<input name="code" placeholder="DD-XXXXXX" autocomplete="off" autocapitalize="characters" maxlength="12"></label>
+    <label class="f">Email or phone number<input name="contact" autocomplete="email" maxlength="100"></label>
+    <p class="err" id="err" role="alert" tabindex="-1"></p>
+    <button class="btn" id="find" type="submit" style="margin-top:1rem">Find my order</button>
+    <p class="note">Orders can be cancelled up to 24 hours before pickup or drop-off. After that, email <a href="mailto:dandeliciousbakery@gmail.com">dandeliciousbakery@gmail.com</a>.</p>
+  </form>
+</main>
+<script src="../config.js"></script>
+<script>
+(() => {
+  const C = window.BAKERY, $ = s => document.querySelector(s), out = $('#out');
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const fmt12 = t => { const h = +t.split(':')[0]; return (h % 12 || 12) + (h >= 12 ? ' PM' : ' AM'); };
+  const winLabel = w => w.split('-').map(fmt12).join(' to ');
+  const dayLabel = d => new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'UTC' });
+  const label = id => { const [k, z] = id.split('_'), g = C.GROUPS.find(x => x.key === k); return (z === 'half' ? 'Half ' : '') + (g ? g.name : id); };
+  const form = $('#form'); let busy = false, last = null;
+
+  async function call(body) {
+    return (await fetch(C.API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) })).json();
+  }
+  const fail = m => { $('#err').textContent = m; $('#err').focus(); };
+
+  form.addEventListener('submit', async e => {
+    e.preventDefault(); if (busy) return;
+    let code = form.code.value.trim().toUpperCase().replace(/\s/g, ''); const contact = form.contact.value.trim();
+    if (/^[A-Z0-9]{6}$/.test(code)) code = 'DD-' + code;
+    if (!code || !contact) return fail('Enter both your order code and your email or phone number.');
+    busy = true; $('#find').disabled = true; $('#find').textContent = 'Looking...'; $('#err').textContent = '';
+    try {
+      const r = await call({ action: 'cancel', code, contact });
+      if (!r.ok) fail(r.error); else { last = { code, contact }; preview(r); }
+    } catch (x) { fail('Couldn\'t reach the server. Please try again.'); }
+    busy = false; $('#find').disabled = false; $('#find').textContent = 'Find my order';
+  });
+
+  function preview(r) {
+    const o = r.order, n = r.cancelDates.length, rep = o.type !== 'one-time';
+    out.innerHTML = `<h2>Is this the order to cancel?</h2>
+      <p><b>${esc(o.code)}</b><br>${Object.keys(o.items).map(i => o.items[i] + ' × ' + esc(label(i))).join('<br>')}</p>
+      <p>${o.fulfillment === 'dropoff' ? 'Drop-off' : 'Pickup'}${rep ? ', repeating ' + esc(o.type) : ''}, ${esc(winLabel(o.window))}<br>
+      ${n === 1 ? dayLabel(r.cancelDates[0]) : n + ' upcoming deliveries, starting ' + dayLabel(r.cancelDates[0])}</p>
+      <p><b>Total: $${o.total}${rep ? ' per delivery' : ''}</b>. Nothing has been charged.</p>
+      ${r.keepDates.length ? `<p class="note">${r.keepDates.length === 1 ? 'One delivery (' + r.keepDates[0] + ') is' : 'Some deliveries are'} within 24 hours and will still go ahead.</p>` : ''}
+      <p class="err" id="err" role="alert" tabindex="-1"></p>
+      <button class="btn" id="yes" type="button">Yes, cancel ${rep ? 'my subscription' : 'my order'}</button>
+      <p><a href="../">No, keep my order</a></p>`;
+    $('#yes').onclick = async () => {
+      if (busy) return; busy = true; $('#yes').disabled = true; $('#yes').textContent = 'Cancelling...';
+      try {
+        const d = await call({ action: 'cancel', code: last.code, contact: last.contact, confirm: true });
+        if (d.ok) { done(d, rep); return; }
+        fail(d.error);
+      } catch (x) { fail('Couldn\'t reach the server. Please try again.'); }
+      busy = false; $('#yes').disabled = false; $('#yes').textContent = 'Yes, cancel';
+    };
+    window.scrollTo(0, 0);
+  }
+
+  function done(d, rep) {
+    out.innerHTML = `<h2>${rep ? 'Subscription' : 'Order'} cancelled</h2><p>All set. Nothing was charged, and I've been told.</p>
+      ${d.keepDates.length ? '<p>One delivery within the next 24 hours still goes ahead. Email <a href="mailto:dandeliciousbakery@gmail.com">dandeliciousbakery@gmail.com</a> if that is a problem.</p>' : ''}
+      <p><a href="../">Order fresh bread again</a></p>`;
+    out.setAttribute('tabindex', '-1'); out.focus();
+  }
+})();
+</script>
+</body>
+</html>
