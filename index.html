@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dan Delisious Bakery | Sourdough baked to order in Nampa</title>
+<meta name="description" content="Small-batch sourdough baked to order in Nampa, Idaho. Order a loaf for pickup or drop-off, one time or monthly.">
+<meta property="og:title" content="Dan Delisious Bakery">
+<meta property="og:description" content="Small-batch sourdough baked to order in Nampa, Idaho.">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Young+Serif&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="hero"><div>
+  <h1>Dan Delisious Bakery</h1>
+  <p>Sourdough baked to order in a home kitchen in Nampa. Pick your loaves, pick a day, and I'll have them ready.</p>
+</div></header>
+
+<main id="main" class="wrap">
+<form id="form" novalidate>
+  <section class="blk"><h2>Choose your bread</h2><div id="groups"></div><p class="note" id="capNote"></p></section>
+
+  <section class="blk"><h2>How often?</h2>
+    <div class="opts" role="radiogroup" aria-label="Order frequency">
+      <label class="opt"><input type="radio" name="type" value="one-time" checked>Just this once<small>One order, one day.</small></label>
+      <label class="opt"><input type="radio" name="type" value="subscription">Every month<small>The same order each month.</small></label>
+    </div>
+    <p class="note" id="subNote" hidden>Your order repeats every month on the same weekday (say, the 2nd Saturday), in the same time window. If a month has no 5th Saturday, it moves to the last one. You pay at each handoff, nothing is charged up front, and you can cancel anytime with your code, up to 24 hours before the next delivery.</p>
+  </section>
+
+  <section class="blk"><h2>Pickup or drop-off?</h2>
+    <div class="opts" role="radiogroup" aria-label="Fulfillment">
+      <label class="opt"><input type="radio" name="ful" value="pickup" checked>Pickup<small>Free. <span id="pickNote"></span></small></label>
+      <label class="opt"><input type="radio" name="ful" value="dropoff">Drop-off<small id="dropSmall"></small></label>
+    </div>
+    <div id="addr" hidden>
+      <label class="f">Street address<input name="street" autocomplete="street-address" maxlength="100"></label>
+      <div class="two">
+        <label class="f">City<input name="city" autocomplete="address-level2" maxlength="50"></label>
+        <label class="f">Zip<input name="zip" inputmode="numeric" autocomplete="postal-code" maxlength="5"></label>
+      </div>
+      <label class="f">Delivery notes (gate code, where to leave it)<input name="deliveryNotes" maxlength="200"></label>
+    </div>
+  </section>
+
+  <section class="blk"><h2>Pick a day and time</h2>
+    <p class="note" id="slotStatus" aria-live="polite">Loading open days...</p>
+    <div class="grid" id="days" role="group" aria-label="Day"></div>
+    <div class="grid" id="wins" role="group" aria-label="Time window" style="margin-top:.8rem"></div>
+    <p class="note">I need at least 24 hours' notice. Times are Nampa time (Mountain).</p>
+  </section>
+
+  <section class="blk"><h2>About you</h2>
+    <label class="f">Name<input name="name" autocomplete="name" maxlength="80" required></label>
+    <label class="f">Email (I'll send a link to confirm)<input name="email" type="email" autocomplete="email" maxlength="100" required></label>
+    <label class="f">Phone (helpful for drop-offs)<input name="phone" type="tel" autocomplete="tel" maxlength="25"></label>
+    <label class="f">Notes or allergies<textarea name="notes" rows="3" maxlength="500"></textarea></label>
+    <div class="hp" aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off"></label></div>
+  </section>
+
+  <section class="blk"><h2>Payment</h2>
+    <div class="opt" style="cursor:default"><b>Cash or Venmo at handoff</b><small id="payNote"></small></div>
+    <p class="note">Card payment may come later. For now there's nothing to pay online.</p>
+  </section>
+
+  <p class="err" id="err" role="alert" tabindex="-1"></p>
+  <button class="btn" id="go" type="submit">Place order</button>
+  <p class="note">After you place it, I'll email you a link. Click it within <span id="hold"></span> minutes to lock in your order.</p>
+</form>
+
+<aside id="sum" aria-label="Order summary">
+  <button type="button" id="sumToggle" aria-expanded="false"><span>Your order</span><span id="miniTotal">$0</span></button>
+  <h2>Your order</h2>
+  <div id="sumBody"></div>
+</aside>
+</main>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
