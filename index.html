@@ -1,99 +1,133 @@
 <!doctype html>
 <html lang="en">
+
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="light">
-<title>Dan Delicious Bakery | Fresh sourdough baked to order in Caldwell</title>
-<meta name="description" content="Fresh sourdough baked to order in Caldwell, Idaho. Order for pickup or drop-off, once, weekly or monthly.">
-<meta property="og:title" content="Dan Delicious Bakery">
-<meta property="og:description" content="Fresh sourdough baked to order in Caldwell, Idaho.">
-<meta property="og:type" content="website">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Figtree:wght@400;600;700&family=Young+Serif&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Dan Delicious Bakery | Fresh sourdough baked to order in Caldwell</title>
+  <meta name="description"
+    content="Fresh sourdough baked to order in Caldwell, Idaho. Order for pickup or drop-off, once, weekly or monthly.">
+  <meta property="og:title" content="Dan Delicious Bakery">
+  <meta property="og:description" content="Fresh sourdough baked to order in Caldwell, Idaho.">
+  <meta property="og:type" content="website">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Figtree:wght@400;600;700&family=Young+Serif&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
-<header class="hero"><div>
-  <h1>Dan Delicious Bakery</h1>
-  <p>Fresh sourdough, baked to order in a home kitchen in Caldwell.</p>
-  <p class="hand">Baked by Dan</p>
-  <ul class="trust"><li>Baked to order</li><li>Order a day ahead</li><li>Pay at handoff, nothing online</li></ul>
-</div>
-<svg class="wave" viewBox="0 0 1200 30" preserveAspectRatio="none" aria-hidden="true"><path d="M0 8 C150 34 330 34 560 16 S980 -6 1200 14 V30 H0Z" fill="#FFF3DA"/></svg>
-</header>
-
-<main id="main" class="wrap">
-<form id="form" novalidate>
-  <section class="blk"><h2><span class="n">1</span>Pick your bread</h2><div id="groups"></div><p class="note" id="capNote"></p></section>
-
-  <section class="blk"><h2><span class="n">2</span>How often?</h2>
-    <div class="opts three" role="radiogroup" aria-label="Order frequency">
-      <label class="opt"><input type="radio" name="type" value="one-time" checked>One-time<small>Just this time</small></label>
-      <label class="opt"><input type="radio" name="type" value="weekly">Weekly<small>Every week</small></label>
-      <label class="opt"><input type="radio" name="type" value="monthly">Monthly<small>Every month</small></label>
+  <header class="hero">
+    <div>
+      <h1>Dan Delicious Bakery</h1>
+      <p>Fresh sourdough, baked to order in a home kitchen in Caldwell.</p>
+      <p class="hand">Baked by Dan</p>
+      <ul class="trust">
+        <li>Baked to order</li>
+        <li>Order a day ahead</li>
+        <li>Pay at handoff, nothing online</li>
+      </ul>
     </div>
-    <p class="note" id="subNote" hidden></p>
-  </section>
+    <svg class="wave" viewBox="0 0 1200 30" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0 8 C150 34 330 34 560 16 S980 -6 1200 14 V30 H0Z" fill="#FFF3DA" />
+    </svg>
+  </header>
 
-  <section class="blk"><h2><span class="n">3</span>Pickup or drop-off?</h2>
-    <div class="opts" role="radiogroup" aria-label="Fulfillment">
-      <label class="opt"><input type="radio" name="ful" value="pickup" checked>Pickup<small>Free. <span id="pickNote"></span></small></label>
-      <label class="opt"><input type="radio" name="ful" value="dropoff">Drop-off<small id="dropSmall"></small></label>
-    </div>
-    <p class="note" id="areaNote"></p>
-    <div id="addr" hidden>
-      <label class="f">Street address<input name="street" autocomplete="street-address" maxlength="100"></label>
-      <div class="two">
-        <label class="f">City<input name="city" autocomplete="address-level2" maxlength="50"></label>
-        <label class="f">Zip<input name="zip" inputmode="numeric" autocomplete="postal-code" maxlength="5" placeholder="83605"></label>
-      </div>
-      <label class="f">Delivery notes (optional)<input name="deliveryNotes" maxlength="200" placeholder="Gate code, where to leave it"></label>
-    </div>
-  </section>
+  <main id="main" class="wrap">
+    <form id="form" novalidate>
+      <section class="blk">
+        <h2><span class="n">1</span>Pick your bread</h2>
+        <div id="groups"></div>
+        <p class="note" id="capNote"></p>
+      </section>
 
-  <section class="blk"><h2><span class="n">4</span>Which day?</h2>
-    <p class="note" style="margin:0 0 .3rem">I need at least 24 hours' notice. Times are Mountain time.</p>
-    <p class="note" id="slotStatus" aria-live="polite" style="margin:0 0 .6rem">Loading open days...</p>
-    <div class="grid" id="days" role="group" aria-label="Day"></div>
-    <div id="moreWrap" class="grid" style="margin-top:.6rem" hidden>
-      <button type="button" class="morebtn" id="moreBtn" aria-expanded="false">Pick another date</button>
-      <input class="dp" type="date" id="datePick" aria-label="Choose a date" hidden>
-    </div>
-    <div class="grid" id="wins" role="group" aria-label="Time window" style="margin-top:.9rem"></div>
-  </section>
+      <section class="blk">
+        <h2><span class="n">2</span>How often?</h2>
+        <div class="opts three" role="radiogroup" aria-label="Order frequency">
+          <label class="opt"><input type="radio" name="type" value="one-time" checked>One-time<small>Just this
+              time</small></label>
+          <label class="opt"><input type="radio" name="type" value="weekly">Weekly<small>Every week</small></label>
+          <label class="opt"><input type="radio" name="type" value="monthly">Monthly<small>Every month</small></label>
+        </div>
+        <p class="note" id="subNote" hidden></p>
+      </section>
 
-  <section class="blk"><h2><span class="n">5</span>Your info</h2>
-    <label class="f">Name<input name="name" autocomplete="name" maxlength="80" required placeholder="Your name"></label>
-    <p class="flabel">Email or phone (one is required)</p>
-    <div class="two" style="margin-top:0">
-      <label class="f" style="margin-top:.3rem">Email<input name="email" type="email" autocomplete="email" maxlength="100" placeholder="you@email.com"></label>
-      <label class="f" style="margin-top:.3rem">Phone<input name="phone" type="tel" autocomplete="tel" maxlength="25" placeholder="(208) 555-0123"></label>
-    </div>
-    <p class="note">Email gets you a copy of your order.</p>
-    <label class="f">Notes or allergies (optional)<textarea name="notes" rows="2" maxlength="500"></textarea></label>
-    <div class="hp" aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off"></label></div>
-  </section>
+      <section class="blk">
+        <h2><span class="n">3</span>Pickup or drop-off?</h2>
+        <div class="opts" role="radiogroup" aria-label="Fulfillment">
+          <label class="opt"><input type="radio" name="ful" value="pickup" checked>Pickup<small>Free. <span
+                id="pickNote"></span></small></label>
+          <label class="opt"><input type="radio" name="ful" value="dropoff">Drop-off<small
+              id="dropSmall"></small></label>
+        </div>
+        <p class="note" id="areaNote"></p>
+        <div id="addr" hidden>
+          <label class="f">Street address<input name="street" autocomplete="street-address" maxlength="100"></label>
+          <div class="two">
+            <label class="f">City<input name="city" autocomplete="address-level2" maxlength="50"></label>
+            <label class="f">Zip<input name="zip" inputmode="numeric" autocomplete="postal-code" maxlength="5"
+                placeholder="83605"></label>
+          </div>
+          <label class="f">Delivery notes (optional)<input name="deliveryNotes" maxlength="200"
+              placeholder="Gate code, where to leave it"></label>
+        </div>
+      </section>
 
-  <p class="note" id="payNote" style="margin:0 0 1rem;font-weight:600"></p>
-  <p class="err" id="err" role="alert" tabindex="-1"></p>
-  <button class="btn" id="go" type="submit">Place my order</button>
-  <p class="note">Pay when you pick up or I drop off, in cash or Venmo. Nothing to pay online.</p>
-</form>
+      <section class="blk">
+        <h2><span class="n">4</span>Which day?</h2>
+        <p class="note" style="margin:0 0 .3rem">I need at least 24 hours' notice. Times are Mountain time.</p>
+        <p class="note" id="slotStatus" aria-live="polite" style="margin:0 0 .6rem">Loading open days...</p>
+        <div class="grid" id="days" role="group" aria-label="Day"></div>
+        <div id="moreWrap" class="grid" style="margin-top:.6rem" hidden>
+          <button type="button" class="morebtn" id="moreBtn" aria-expanded="false">Pick another date</button>
+          <div id="cal" hidden></div>
+        </div>
+        <div class="grid" id="wins" role="group" aria-label="Time window" style="margin-top:.9rem"></div>
+      </section>
 
-<aside id="sum" aria-label="Order summary">
-  <button type="button" id="sumToggle" aria-expanded="false"><span>Your order</span><span id="miniTotal">$0</span></button>
-  <h2>Your order</h2>
-  <div id="sumBody"></div>
-</aside>
-</main>
+      <section class="blk">
+        <h2><span class="n">5</span>Your info</h2>
+        <label class="f">Name<input name="name" autocomplete="name" maxlength="80" required
+            placeholder="Your name"></label>
+        <p class="flabel">Email or phone (one is required)</p>
+        <div class="two" style="margin-top:0">
+          <label class="f" style="margin-top:.3rem">Email<input name="email" type="email" autocomplete="email"
+              maxlength="100" placeholder="you@email.com"></label>
+          <label class="f" style="margin-top:.3rem">Phone<input name="phone" type="tel" autocomplete="tel"
+              maxlength="25" placeholder="(208) 555-0123"></label>
+        </div>
+        <p class="note">Email gets you a copy of your order.</p>
+        <label class="f">Notes or allergies (optional)<textarea name="notes" rows="2"
+            maxlength="500"></textarea></label>
+        <div class="hp" aria-hidden="true"><label>Website<input name="website" tabindex="-1" autocomplete="off"></label>
+        </div>
+      </section>
 
-<footer class="foot">
-  <p><b>Dan Delicious Bakery</b> · baked in Caldwell, Idaho · serving the Treasure Valley</p>
-  <p>Questions? <a href="mailto:dandeliciousbakery@gmail.com">dandeliciousbakery@gmail.com</a> · Changed your mind? <a href="cancel/">Cancel an order</a></p>
-  <p class="hand">Thanks for supporting a home baker. – Dan</p>
-</footer>
-<script src="config.js"></script>
-<script src="app.js"></script>
+      <p class="note" id="payNote" style="margin:0 0 1rem;font-weight:600"></p>
+      <p class="err" id="err" role="alert" tabindex="-1"></p>
+      <button class="btn" id="go" type="submit">Place my order</button>
+      <p class="note">Pay when you pick up or I drop off, in cash or Venmo. Nothing to pay online.</p>
+    </form>
+
+    <aside id="sum" aria-label="Order summary">
+      <button type="button" id="sumToggle" aria-expanded="false"><span>Your order</span><span
+          id="miniTotal">$0</span></button>
+      <h2>Your order</h2>
+      <div id="sumBody"></div>
+    </aside>
+  </main>
+
+  <footer class="foot">
+    <p><b>Dan Delicious Bakery</b> · baked in Caldwell, Idaho · serving the Treasure Valley</p>
+    <p>Questions? <a href="mailto:dandeliciousbakery@gmail.com">dandeliciousbakery@gmail.com</a> · Changed your mind? <a
+        href="cancel/">Cancel an order</a></p>
+    <p class="hand">Thanks for supporting a home baker. – Dan</p>
+  </footer>
+  <script src="config.js"></script>
+  <script src="app.js"></script>
 </body>
+
 </html>
