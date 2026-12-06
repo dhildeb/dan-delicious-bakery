@@ -42,27 +42,31 @@ const defaultWin = d => slotOk(d, st.rules.defaultWindow) ? st.rules.defaultWind
 
 /* ---- rendering ---- */
 function renderGroups(focus) {
-  $('#groups').innerHTML = C.GROUPS.map(g => {
-    const s = st.size[g.key], id = g.key + '_' + s, q = st.cart[id] || 0;
-    return `<div class="grp"><div><h3>${g.name}</h3><p>${g.desc}</p></div>
-      <div class="seg" role="group" aria-label="Size for ${g.name}">${['full', 'half'].map(z =>
-        `<button type="button" data-size="${g.key}:${z}" aria-pressed="${s === z}">${z === 'full' ? 'Loaf' : 'Half'} ${money(g[z])}</button>`).join('')}</div>
-      <div class="step" style="grid-column:1/-1"><button type="button" data-step="${id}:-1" aria-label="Remove one ${info(id).label}">−</button>
-      <output aria-live="polite" aria-label="Quantity">${q}</output>
-      <button type="button" data-step="${id}:1" aria-label="Add one ${info(id).label}">+</button></div></div>`;
-  }).join('');
+  $('#groups').innerHTML = C.GROUPS.map(g => `<div class="grp"><h3>${g.name}</h3><p>${g.desc}</p>` + ['full', 'half'].map(z => {
+    const id = g.key + '_' + z, q = st.cart[id] || 0, nm = z === 'full' ? 'Whole loaf' : 'Half loaf', what = nm.toLowerCase() + ' of ' + g.name.toLowerCase();
+    return `<div class="line"><span class="ln">${nm}</span><span class="pr">${money(g[z])}</span><div class="step"><button type="button" data-step="${id}:-1" aria-label="Remove one ${what}">−</button><output aria-live="polite" aria-label="Quantity">${q}</output><button type="button" data-step="${id}:1" aria-label="Add one ${what}">+</button></div></div>`;
+  }).join('') + '</div>').join('');
   if (focus) { const el = $(`[data-step="${focus}"]`) || $(`[data-size="${focus}"]`); if (el) el.focus(); }
 }
 
+const dayList = a => { const n = a.map(i => DAYS[i]); return n.length < 3 ? n.join(' and ') : n.slice(0, -1).join(', ') + ', and ' + n[n.length - 1]; };
+function areasText() {                                           // e.g. "Nampa & Caldwell: Fri/Sat · Meridian: Mon/Tue" (from the server's rules)
+  if (!st.rules) return ''; const by = {};
+  Object.keys(st.rules.areas).forEach(a => { const d = st.rules.areas[a].days, k = d.join(); (by[k] = by[k] || { d, n: [] }).n.push(a[0].toUpperCase() + a.slice(1)); });
+  return 'Drop-off areas: ' + Object.values(by).map(g => g.n.join(' & ') + ' ' + g.d.map(i => DAYS[i]).join('/')).join(' · ');
+}
 function renderSummary() {
   const ids = Object.keys(st.cart).filter(i => st.cart[i] > 0);
   let h = ids.length ? ids.map(id => `<div class="row"><span>${st.cart[id]} × ${info(id).label}<button type="button" class="rm" data-rm="${id}">remove</button></span><span>${money(st.cart[id] * info(id).price)}</span></div>`).join('')
-    : '<p class="note">Nothing in your basket yet.</p>';
+    : '<p class="note">Your basket is empty. Let\'s fix that 🥖</p>';
   if (st.ful === 'dropoff' && ids.length) h += `<div class="row"><span>Drop-off fee</span><span>${dropFee() ? money(dropFee()) : 'Free'}</span></div>`;
   h += `<div class="row tot"><span>${{ weekly: 'Each week', monthly: 'Each month' }[st.type] || 'Total'}</span><span>${money(total())}</span></div>`;
   if (st.date) h += `<p class="note">${dayLabel(st.date)}${st.win ? ', ' + winLabel(st.win) : ''}</p>`;
   $('#sumBody').innerHTML = h;
-  $('#miniTotal').textContent = money(total());
+  const mt = $('#miniTotal'); if (st.lt !== undefined && st.lt !== total()) { mt.classList.remove('bump'); void mt.offsetWidth; mt.classList.add('bump'); }
+  st.lt = total(); mt.textContent = money(total());
+  if (!st.busy) $('#go').textContent = total() > 0 ? 'Place my order · ' + money(total()) : 'Place my order';
+  $('#areaNote').textContent = areasText();
   $('#payNote').textContent = ids.length ? `You'll pay ${money(total())} at handoff, cash or Venmo (${C.VENMO}).` : '';
   $('#dropSmall').textContent = `${money(C.DROP_FEE)}, free over ${money(C.FREE_DROP_AT)}.`;
 }
@@ -81,7 +85,7 @@ function renderSlots() {
   if (st.date && (!st.win || !slotOk(st.date, st.win))) { if (st.win) msg = msg || 'That time slipped inside the 24-hour window, so I moved you to the next one.'; st.win = defaultWin(st.date); }
 
   if (st.date) {
-    box.innerHTML = `<button type="button" class="day" data-day="${st.date}" aria-pressed="true">${dayLabel(st.date)} (tap to change)</button>`;
+    box.innerHTML = `<span class="chosen">✓ ${dayLabel(st.date)}</span><button type="button" class="linkbtn" data-day="${st.date}">Change</button>`;
     more.hidden = true;
     wins.innerHTML = `<p class="note" style="width:100%;margin:0">Time is up to you. Otherwise I'll plan on ${winLabel(st.rules.defaultWindow)}.</p>` +
       st.rules.windows.map(w => `<button type="button" class="slot" data-win="${w}" aria-pressed="${st.win === w}" ${slotOk(st.date, w) ? '' : 'disabled'}>${winLabel(w)}</button>`).join('');
@@ -92,7 +96,7 @@ function renderSlots() {
     wins.innerHTML = ''; more.hidden = false;
     $('#moreBtn').setAttribute('aria-expanded', st.picker); pick.hidden = !st.picker;
     pick.min = new Date(now()).toLocaleDateString('en-CA', { timeZone: C.TZ }); pick.max = Object.keys(st.remaining).sort().pop();
-    note.textContent = msg || (ds.length ? `${st.ful === 'pickup' ? 'Pickup' : 'Drop-off'} days: ${al.map(n => DAYS[n]).join(' and ')}. Tap a day.` : 'No open days right now. Check back soon, or email me.');
+    note.textContent = msg || (ds.length ? `${st.ful === 'pickup' ? 'Pickup' : 'Drop-off'} days: ${dayList(al)}. Tap a day.` : 'No open days right now. Check back soon, or email me.');
   }
 }
 
@@ -114,8 +118,7 @@ function setErr(msg, field) {
 const refresh = () => { renderSlots(); renderSummary(); };
 document.addEventListener('click', e => {
   const t = e.target.closest('button'); if (!t) return;
-  if (t.dataset.size) { const [k, z] = t.dataset.size.split(':'); st.size[k] = z; renderGroups(t.dataset.size); }
-  else if (t.dataset.step) {
+  if (t.dataset.step) {
     const [id, dlt] = t.dataset.step.split(':'), q = (st.cart[id] || 0) + +dlt;
     if (q < 0 || q > 10) return;
     if (+dlt > 0 && cartUnits() + units(id) > C.CAP_PER_DAY) { $('#capNote').textContent = `I bake up to ${C.CAP_PER_DAY} loaves a day, so that's the most per order.`; return; }
@@ -131,7 +134,7 @@ document.addEventListener('click', e => {
 $('#datePick').addEventListener('change', e => {
   const d = e.target.value; if (!d) return;
   const al = allowedDays() || [];
-  if (st.remaining[d] === undefined || !al.includes(dow(d))) st.msg = `I only do ${st.ful === 'pickup' ? 'pickup' : 'drop-off'} on ${al.map(n => DAYS[n]).join(' and ')}. Please pick one of those days.`;
+  if (st.remaining[d] === undefined || !al.includes(dow(d))) st.msg = `I only do ${st.ful === 'pickup' ? 'pickup' : 'drop-off'} on ${dayList(al)}. Please pick one of those days.`;
   else if (!dayOk(d)) st.msg = 'I need at least 24 hours\' notice. Please pick a later day.';
   else if (isFull(d)) st.msg = 'That day is full. Please pick another.';
   else { st.date = d; st.win = defaultWin(d); st.picker = false; }
@@ -175,7 +178,7 @@ $('#form').addEventListener('submit', async e => {
     if (r.ok) return showDone(r);
     setErr(r.error); if (/full|filled/i.test(r.error)) loadAvail();
   } catch (x) { setErr('Couldn\'t reach the server. Check your connection and tap Place my order again. It won\'t be ordered twice.'); }
-  st.busy = false; $('#go').disabled = false; $('#go').textContent = 'Place my order';
+  st.busy = false; $('#go').disabled = false; renderSummary();
 });
 
 function showDone(r) {

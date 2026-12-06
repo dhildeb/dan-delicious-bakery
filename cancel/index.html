@@ -4,12 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
+<meta name="color-scheme" content="light">
 <title>Cancel an order | Dan Delicious Bakery</title>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Young+Serif&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../style.css">
 </head>
 <body>
-<header class="hero"><div><nav class="nav" aria-label="Main"><a href="../">Order bread</a><a href="./">Cancel an order</a></nav><h1 style="font-size:clamp(1.8rem,6vw,3rem)">Cancel an order</h1><p>Enter your order code and the email or phone number you ordered with.</p></div></header>
+<header class="hero"><div><nav class="nav" aria-label="Main"><a href="../">← Back to ordering</a></nav><h1 style="font-size:clamp(1.8rem,6vw,3rem)">Cancel an order</h1><p>Enter your order code and the email or phone number you ordered with.</p></div></header>
 <main class="done" id="out">
   <form id="form" novalidate>
     <label class="f">Order code<input name="code" placeholder="DD-XXXXXX" autocomplete="off" autocapitalize="characters" maxlength="12"></label>
@@ -56,7 +57,7 @@
       <p>${o.fulfillment === 'dropoff' ? 'Drop-off' : 'Pickup'}${rep ? ', repeating ' + esc(o.type) : ''}, ${esc(winLabel(o.window))}<br>
       ${n === 1 ? dayLabel(r.cancelDates[0]) : n + ' upcoming deliveries, starting ' + dayLabel(r.cancelDates[0])}</p>
       <p><b>Total: $${o.total}${rep ? ' per delivery' : ''}</b>. Nothing has been charged.</p>
-      ${r.keepDates.length ? `<p class="note">${r.keepDates.length === 1 ? 'One delivery (' + r.keepDates[0] + ') is' : 'Some deliveries are'} within 24 hours and will still go ahead.</p>` : ''}
+      ${r.keepDates.length ? `<p class="note">${r.keepDates.length === 1 ? 'One delivery (' + dayLabel(r.keepDates[0]) + ') is' : 'Some deliveries are'} within 24 hours and will still go ahead.</p>` : ''}
       <p class="err" id="err" role="alert" tabindex="-1"></p>
       <button class="btn" id="yes" type="button">Yes, cancel ${rep ? 'my subscription' : 'my order'}</button>
       <p><a href="../">No, keep my order</a></p>`;
@@ -67,7 +68,7 @@
         if (d.ok) { done(d, rep); return; }
         fail(d.error);
       } catch (x) { fail('Couldn\'t reach the server. Please try again.'); }
-      busy = false; $('#yes').disabled = false; $('#yes').textContent = 'Yes, cancel';
+      busy = false; $('#yes').disabled = false; $('#yes').textContent = 'Yes, cancel ' + (rep ? 'my subscription' : 'my order');
     };
     window.scrollTo(0, 0);
   }
