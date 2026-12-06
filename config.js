@@ -3,7 +3,7 @@
 // Open days, drop-off areas and time windows come from Code.gs automatically.
 window.BAKERY = {
   NAME: 'Dan Delicious Bakery',
-  API_URL: 'https://script.google.com/macros/s/AKfycbx0g1k5r6J7X8z3Z2n4y9Fj1G9eY0Q/exechttps://script.google.com/macros/s/AKfycbwbyrvZ6psiO6WbA0NS3EUAxoItiO1hUyVRgVyb4_U/dev',
+  API_URL: 'https://script.google.com/macros/s/AKfycbwh0FjOYgt2BUebRMB97SIn222d_NdEoyqP7HaEuOdfeTTf6VHEvLXUNSlUdVVf28h-/exec',
   TZ: 'America/Boise',
   VENMO: '@Norah-Ashby',
   PICKUP_NOTE: 'Pickup in Caldwell. I\'ll show you the exact address once you order.',
