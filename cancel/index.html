@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="../style.css">
 </head>
 <body>
-<header class="hero"><div><h1 style="font-size:clamp(1.8rem,6vw,3rem)">Cancel an order</h1><p>Enter your order code and the email or phone number you ordered with.</p></div></header>
+<header class="hero"><div><nav class="nav" aria-label="Main"><a href="../">Order bread</a><a href="./">Cancel an order</a></nav><h1 style="font-size:clamp(1.8rem,6vw,3rem)">Cancel an order</h1><p>Enter your order code and the email or phone number you ordered with.</p></div></header>
 <main class="done" id="out">
   <form id="form" novalidate>
     <label class="f">Order code<input name="code" placeholder="DD-XXXXXX" autocomplete="off" autocapitalize="characters" maxlength="12"></label>
@@ -29,6 +29,7 @@
   const dayLabel = d => new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'UTC' });
   const label = id => { const [k, z] = id.split('_'), g = C.GROUPS.find(x => x.key === k); return (z === 'half' ? 'Half ' : '') + (g ? g.name : id); };
   const form = $('#form'); let busy = false, last = null;
+  const pre = new URLSearchParams(location.search).get('c'); if (pre && /^[A-Za-z0-9-]{6,12}$/.test(pre)) form.code.value = pre.toUpperCase();
 
   async function call(body) {
     return (await fetch(C.API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) })).json();

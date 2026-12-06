@@ -58,3 +58,6 @@ aside .rm{background:none;border:0;color:var(--deep);text-decoration:underline;c
 .done{max-width:640px;margin:2rem auto;padding:0 1.25rem 4rem;display:block}
 .code{font:700 2rem/1 ui-monospace,Menlo,monospace;letter-spacing:.08em;background:var(--panel);border:2px dashed var(--orange);border-radius:var(--r);padding:1rem;display:inline-block;margin:.5rem .5rem .5rem 0}
 @media(prefers-reduced-motion:no-preference){.btn,.seg button,.day,.slot{transition:background .15s}}
+
+.nav{display:flex;gap:1.4rem;flex-wrap:wrap;margin-bottom:1.4rem;font-weight:700}
+.nav a{color:var(--ink);text-underline-offset:4px}
