@@ -303,6 +303,18 @@ label.f input[aria-invalid=true] {
   font-size: 1rem
 }
 
+.calendar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .6rem;
+  margin: 1rem 0
+}
+
+.calendar-actions .btn {
+  text-align: center;
+  text-decoration: none
+}
+
 aside {
   background: var(--panel);
   border: 2px solid var(--line);
@@ -399,6 +411,14 @@ aside .rm {
 
   .opt small {
     font-size: .85rem
+  }
+
+  .calendar-actions {
+    flex-direction: column
+  }
+
+  .calendar-actions .btn {
+    width: 100%
   }
 }
 

@@ -108,10 +108,13 @@
       note.textContent = msg;
     } else {
       const ds = Object.keys(st.remaining).sort().filter(d => dayOk(d) && !isFull(d));
-      box.innerHTML = ds.slice(0, 7).map(d => `<button type="button" class="day" data-day="${d}" aria-pressed="false">${dayLabel(d)}</button>`).join('');
+      box.innerHTML = st.picker ? '' : ds.slice(0, 7).map(d => `<button type="button" class="day" data-day="${d}" aria-pressed="false">${dayLabel(d)}</button>`).join('');
       wins.innerHTML = ''; more.hidden = false;
-      $('#moreBtn').setAttribute('aria-expanded', st.picker); $('#cal').hidden = !st.picker; if (st.picker) renderCal();
-      note.textContent = msg || (ds.length ? `${st.ful === 'pickup' ? 'Pickup' : 'Drop-off'} days: ${dayList(al)}. Tap a day.` : 'No open days right now. Check back soon, or email me.');
+      $('#moreBtn').hidden = st.picker;
+      $('#moreBtn').setAttribute('aria-expanded', st.picker);
+      $('#cal').hidden = !st.picker;
+      if (st.picker) renderCal();
+      note.textContent = msg || (st.picker ? 'Choose a date from the calendar.' : (ds.length ? `${st.ful === 'pickup' ? 'Pickup' : 'Drop-off'} days: ${dayList(al)}. Tap a day.` : 'No open days right now. Check back soon, or email me.'));
     }
   }
 
@@ -201,7 +204,7 @@
     ${o && o.pickupAddress ? `<p>Pickup address: ${esc(o.pickupAddress)}<br>${esc(o.pickupNotes)}</p>` : ''}
     <p><b>${money(r.total)} due at handoff</b>, cash or Venmo (${esc(C.VENMO)}).</p>
     ${r.emailed ? '<p>A copy is on its way to your email.</p>' : ''}
-    ${r.calendar ? `<p><a class="btn alt" href="${esc(r.calendar.gcal)}" target="_blank" rel="noopener">Add to Google Calendar</a> <button class="btn alt" id="ics" type="button">Apple / Outlook (.ics)</button></p>` : ''}
+    ${r.calendar ? `<div class="calendar-actions"><a class="btn alt" href="${esc(r.calendar.gcal)}" target="_blank" rel="noopener">Add to Google Calendar</a><button class="btn alt" id="ics" type="button">Apple / Outlook (.ics)</button></div>` : ''}
     <p>Made a mistake? <a href="cancel/?c=${encodeURIComponent(r.code)}">Cancel this order</a>. <a href="./">Place another order</a></p>`;
     const ics = $('#ics'); if (ics) ics.onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([r.calendar.ics], { type: 'text/calendar' })); a.download = 'dan-delicious-bread.ics'; document.body.appendChild(a); a.click(); a.remove(); };
     $('#copy').onclick = async () => { try { await navigator.clipboard.writeText(r.code); $('#copy').textContent = 'Copied'; } catch (x) { $('#copy').textContent = 'Select the code to copy'; } };
